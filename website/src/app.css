@@ -338,6 +338,21 @@ img[data-arrivee="ok"] {
   /* Pas de `will-change` ici : une page porte des centaines de mots, et autant
      de couches promues en permanence coûterait bien plus que ce que ça ferait
      gagner. L'animation promeut d'elle-même ce qui doit l'être. */
+
+  /* ── Une marge de dessin autour de chaque mot (2026-11-30) ──
+     Safari (WebKit) découpe ce qu'un élément FILTRÉ dessine hors de sa boîte :
+     tant que le flou de l'arrivée est en cours, tout ce qui dépasse de la boîte
+     du mot est coupé net. Or sur un interlignage serré (titres à 0,94-0,96),
+     cette boîte est plus basse que les lettres : la queue du « g », du « p »,
+     l'accent d'un « É » disparaissaient pendant l'arrivée, puis revenaient
+     d'un coup à la fin — « le texte arrive coupé, et d'un coup le reste ».
+     Figé à mi-course dans WebKit, « légales » se lisait « léqales ». Chrome et
+     Firefox dessinent le débordement, eux.
+     Le remède agrandit la boîte du mot (padding) et l'annule aussitôt
+     (marge négative égale) : la place du mot dans la ligne, la coupure des
+     lignes et la hauteur du texte ne bougent pas d'un pixel (mesuré). */
+  padding: 0.3em 0.1em;
+  margin: -0.3em -0.1em;
 }
 
 /* `backwards` et non `both` (2026-10-09). Avec `both`, la dernière image

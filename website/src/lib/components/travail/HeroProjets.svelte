@@ -504,6 +504,12 @@
     line-height: 1;
     letter-spacing: var(--site-display-letter-spacing);
     text-align: left;
+    /* line-height:1 + background-clip:text rognait les descendantes (le « j » de Projets,
+       2026-11-30 ; même correctif que PolesHero) : le dégradé n'est peint que
+       dans la boîte, qui s'arrêtait sous la ligne de base. On l'étend vers le
+       bas ; la marge négative annule le décalage de mise en page. */
+    padding-bottom: 0.22em;
+    margin-bottom: -0.22em;
     /* Dégradé de transparence sur le titre (sens inversé : bas → haut). */
     background: linear-gradient(
       to top,

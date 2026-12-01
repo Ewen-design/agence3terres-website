@@ -51,6 +51,10 @@ function ecartMots(node) {
   return v !== undefined && v !== "" && Number.isFinite(+v) ? Math.max(0, +v) : WORD_STAGGER;
 }
 
+// Durée de `revealWordIn` (app.css), plus une marge : un mot lancé il y a
+// moins longtemps que ça est encore en train d'arriver.
+const DUREE_MOT = 900 + 150;
+
 function lancerMots(node) {
   const mots = node.querySelectorAll(".reveal-word");
   if (!mots.length) return;
@@ -60,7 +64,21 @@ function lancerMots(node) {
   let i = 0;
   const pas = (t) => {
     while (i < mots.length && t >= depart + i * ecart) mots[i++].classList.add("is-on");
-    if (i < mots.length) requestAnimationFrame(pas);
+    if (i < mots.length) {
+      requestAnimationFrame(pas);
+      return;
+    }
+    // `reveal--settled` (qui retire les animations des mots) se pose une fois
+    // que le DERNIER mot a fini d'arriver — compté depuis son départ réel, pas
+    // depuis une heure prévue d'avance (2026-11-30). L'ancien minuteur partait
+    // de l'entrée dans la fenêtre et ignorait le `delay` du texte : passé
+    // ~0,4 s de délai, ou si les images prenaient du retard, il pouvait tomber
+    // AVANT la fin de la cascade — les derniers mots seraient alors apparus
+    // d'un coup, sans animation. Aucun cas mesuré sur le site (sonde du
+    // 2026-11-30) : c'est une sûreté. La vraie cause des mots « coupés puis
+    // complétés d'un coup » était le découpage de Safari, voir `.reveal-word`
+    // dans app.css.
+    window.setTimeout(() => node.classList.add("reveal--settled"), DUREE_MOT);
   };
   requestAnimationFrame(pas);
 }
@@ -71,22 +89,23 @@ function revealNode(node) {
   observer?.unobserve(node);
   if (node.dataset.revealWords) lancerMots(node);
 
-  // Le délai couvre la cascade complète : durée de l'animation + décalage
-  // du dernier mot.
+  // Le délai couvre l'arrivée complète : délai du texte, durée de l'animation
+  // et décalage du dernier mot.
   const words = Number(node.dataset.revealWords) || 0;
+  const delai = parseFloat(node.style.getPropertyValue("--reveal-delay")) || 0;
   window.setTimeout(() => {
     // Libère la couche GPU. La garder sur tous les éléments révélés (des
     // dizaines par page) promeut des couches en permanence et alourdit la
     // composition sur mobile. Sauf demande contraire (`keepLayer`) : voir
     // plus bas.
     if (node.dataset.revealKeepLayer === undefined) node.style.willChange = "auto";
-    // Et libère les animations des mots, finies depuis longtemps. Rien ne
-    // change à l'écran : elles se remplissent vers l'arrière seulement
-    // (`backwards`, voir `app.css`), chaque mot a déjà rendu la main à ses
-    // valeurs normales — sa couleur héritée comprise, qui suit donc les
-    // changements de thème des pages projet.
-    if (words) node.classList.add("reveal--settled");
-  }, 1300 + words * ecartMots(node));
+    // Les animations des mots, elles, sont libérées par `lancerMots` une fois
+    // le dernier mot arrivé (`reveal--settled`) : rien ne change alors à
+    // l'écran, elles se remplissent vers l'arrière seulement (`backwards`,
+    // voir `app.css`), chaque mot a déjà rendu la main à ses valeurs normales
+    // — sa couleur héritée comprise, qui suit donc les changements de thème
+    // des pages projet.
+  }, delai + 1300 + words * ecartMots(node));
 }
 
 /*  ── Les éléments hors champ SUR LE CÔTÉ (2026-11-18) ──────────────────────
