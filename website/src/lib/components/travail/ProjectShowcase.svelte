@@ -32,7 +32,10 @@
       title: "Ludosphères",
       category: "Site d'artiste",
       lead: "Le site d'un peintre, sa galerie en 3D et sa marque.",
-      image: "/images/ludo-tablette.webp",
+      // La toile « Cosmos » de trois quarts sur un mur noir de studio, rendue en
+      // 3D (Blender, `ludo/Vidéos de toiles 3D/couverture.py`, plan `ludo`) le
+      // 2026-11-30 : 3:4, l'arête du haut tient dans le carré du bureau.
+      image: "/images/ludo-cosmos-studio.webp",
       page: "projet4",
       button: "Voir le projet"
     },

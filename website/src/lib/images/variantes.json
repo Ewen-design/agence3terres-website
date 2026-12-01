@@ -574,6 +574,16 @@
   ],
   "sig": "d0f631a64014"
  },
+ "/images/ludo-cosmos-studio.webp": {
+  "w": 2100,
+  "h": 2800,
+  "v": [
+   640,
+   960,
+   1280
+  ],
+  "sig": "c035ecdbdfe6"
+ },
  "/images/ludo-drapeau.webp": {
   "w": 1200,
   "h": 1500,
