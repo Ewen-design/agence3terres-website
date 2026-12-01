@@ -21,7 +21,7 @@
   } from "$lib/scrollEngine.js";
 
   import { installDesktopWheelDamping } from "$lib/desktopWheelDamping.js";
-  import { installBlurButtonWipe } from "$lib/blurButtonWipe.js";
+  import { installBlurButtonPress } from "$lib/blurButtonPress.js";
   import { installFixedResync } from "$lib/fixedResync.js";
   import { installerDefileur } from "$lib/defileur.js";
   import {
@@ -47,7 +47,7 @@
   let cancelTransitionAnimation;
   let scrollLockObserver;
   let removeTouchFlipListener;
-  let removeBlurButtonWipe;
+  let removeBlurButtonPress;
   let removeFixedResync;
   let projectTheme = null;
   let removeProjectThemeListener;
@@ -496,7 +496,7 @@
       initScrollEngine();
       updateScrollEngineViewport();
       removeTouchFlipListener = installTouchFlipAnimation();
-      removeBlurButtonWipe = installBlurButtonWipe();
+      removeBlurButtonPress = installBlurButtonPress();
       removeFixedResync = installFixedResync();
 
       // Le défilement lissé sur grand écran (Lenis) — voir le module. Il
@@ -598,7 +598,7 @@
       if (onPageShow) window.removeEventListener("pageshow", onPageShow);
       if (onVisibilityChange) document.removeEventListener("visibilitychange", onVisibilityChange);
       removeTouchFlipListener?.();
-      removeBlurButtonWipe?.();
+      removeBlurButtonPress?.();
       removeFixedResync?.();
       removeProjectThemeListener?.();
       projectTheme = null;

@@ -473,8 +473,9 @@
   /*  ── Les boutons ─────────────────────────────────────────────────────────
    *  Le verre du « + » qui ouvre la carte (`ProjectQuote`, `.pquote__more`) :
    *  blanc à 11 % sur un fond flouté, arrondi de 10 px, et le liseré qui suit
-   *  le curseur au survol. Pas de balayage au clic (`data-no-wipe`) : ce sont
-   *  des contrôles qu'on presse plusieurs fois de suite. */
+   *  le curseur au survol. Pas d'assombrissement à l'appui (`data-no-wipe`,
+   *  voir blurButtonPress.js) : ce sont des contrôles qu'on presse plusieurs
+   *  fois de suite. */
   .pqv__btn {
     position: relative;
     z-index: 2;
