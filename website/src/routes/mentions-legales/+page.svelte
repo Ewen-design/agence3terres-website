@@ -18,7 +18,10 @@
    *  - aucun cookie, aucun traceur, aucune mesure d'audience, aucun stockage
    *    dans le navigateur ; polices et vidéos servies par le site lui-même,
    *    aucune ressource tierce chargée (build de production contrôlé) ;
-   *  - pas de formulaire : le contact se fait par lien e-mail et Instagram ;
+   *  - un seul formulaire, celui de la newsletter (bas de la home, ajouté le
+   *    2026-11-30) : l'adresse part chez Brevo au clic sur « S'inscrire », et
+   *    seulement là ; rien de Brevo n'est chargé sur le site (ni script, ni
+   *    police, ni cookie). Le contact se fait par lien e-mail, Instagram et TikTok ;
    *  - le serveur (Caddy) écrit un journal des requêtes, adresses IP comprises.
    *  Ajouter un outil de mesure, une vidéo YouTube, une carte, un formulaire…
    *  oblige à revoir les sections « Données personnelles » et « Cookies » (et,
@@ -56,23 +59,29 @@
   // ── L'HÉBERGEUR — le prestataire du serveur qui fait tourner le site ──────
   // (Pas GitHub : l'image Docker y est seulement stockée. C'est le fournisseur
   // de la machine où tourne le conteneur derrière Pangolin.)
+  // Trouvé le 2026-11-30 : agence3terres.fr (et www) pointe sur 141.95.170.164,
+  // un VPS OVH (`vps-fd462249.vps.ovh.net`, plage RIPE « OVH SAS », Roubaix) ;
+  // le conteneur rejoint le réseau Docker `pangolin` de cette machine.
+  // Adresse : page « Mentions légales » d'ovhcloud.com. Téléphone : le numéro
+  // du support OVH (1007 depuis la France), donné par OVH sur ses forums.
   const hebergeur = {
-    nom: null, // ex. « OVH SAS », « Hetzner Online GmbH », « Scaleway SAS »
-    adresse: null,
-    telephone: null
+    nom: "OVH SAS",
+    adresse: "2 rue Kellermann, 59100 Roubaix, France",
+    telephone: "+33 9 72 10 10 07"
   };
 
   // ── LES DONNÉES ───────────────────────────────────────────────────────────
   const donnees = {
-    // Le fournisseur de la boîte contact@agence3terres.fr (ex. « OVHcloud »,
-    // « Google Workspace », « Infomaniak »). S'il est hors de l'Union
-    // européenne, le dire : c'est un transfert de données.
-    messagerie: null,
-    // Durée de conservation des journaux du serveur. Ils partent aujourd'hui
-    // sur la sortie standard du conteneur (Docker) : sans rotation configurée,
-    // ils ne s'effacent jamais. La CNIL recommande de 6 mois à 1 an pour des
-    // journaux de sécurité. Ex. : « 6 mois ».
-    journaux: null
+    // Le fournisseur de la boîte contact@agence3terres.fr. Vérifié le
+    // 2026-11-30 dans le DNS : les MX du domaine sont mx1/2/3.mail.ovh.net, le
+    // courrier arrive donc chez OVH. (Brevo n'y figure que par son code de
+    // vérification : il ENVOIE la newsletter, il ne reçoit pas le courrier.)
+    messagerie: "OVHcloud (OVH SAS, Roubaix)",
+    // Durée de conservation des journaux du serveur. Caddy les écrit sur la
+    // sortie standard du conteneur (Docker) ; ils disparaissent avec le
+    // conteneur, que Watchtower remplace à chaque mise à jour du site. Un an =
+    // le haut de la fourchette recommandée par la CNIL (6 mois à 1 an).
+    journaux: "un an au plus"
   };
 
   // ── LE MÉDIATEUR DE LA CONSOMMATION ───────────────────────────────────────
@@ -81,7 +90,7 @@
   // `null` : la section n'est pas affichée.
   const mediateur = null;
 
-  const majLe = "10 octobre 2026";
+  const majLe = "30 novembre 2026";
 
   // ──────────────────────────────────────────────────────────────────────────
 
@@ -114,7 +123,7 @@
     {
       title: "Hébergement",
       paragraphs: [
-        `Le site est hébergé par ${val(hebergeur.nom, "nom de l'hébergeur")}, ${val(hebergeur.adresse, "adresse")}.`,
+        `Le site est hébergé par ${val(hebergeur.nom, "nom de l'hébergeur")}, ${val(hebergeur.adresse, "adresse")}, sur un serveur situé en France.`,
         `Téléphone : ${val(hebergeur.telephone)}.`
       ]
     },
@@ -137,7 +146,14 @@
       title: "Données personnelles",
       paragraphs: [
         `Responsable du traitement : ${responsable}, joignable à ${mail}.`,
-        "Ce site ne comporte aucun formulaire. Si vous nous écrivez par e-mail, nous utilisons vos coordonnées et le contenu de votre message pour vous répondre et, le cas échéant, préparer et suivre notre collaboration (base légale : mesures précontractuelles et intérêt légitime). Ces échanges sont conservés trois ans après le dernier contact, sauf relation contractuelle en cours.",
+        "Le seul formulaire du site est celui de la newsletter. L'adresse e-mail que vous y saisissez sert uniquement à vous envoyer la newsletter d'Agence 3 Terres : elle n'est utilisée à aucune autre fin, n'est jamais vendue et n'est transmise à personne d'autre que le prestataire qui nous permet de l'envoyer. Base légale : votre consentement, donné en vous inscrivant.",
+        "Ce prestataire est Brevo (Sendinblue SAS, société française), qui conserve la liste des inscrits et envoie la newsletter pour notre compte, sans pouvoir s'en servir pour lui-même.",
+        // Réglé dans Brevo le 2026-11-30 (recommandation CNIL d'avril 2026 sur
+        // les pixels de suivi) : consentement au suivi par contact, « Non » par
+        // défaut, et le formulaire du site ne le demande pas.
+        "La newsletter ne mesure ni son ouverture ni les clics sur ses liens : sans votre accord, Brevo n'y place aucun pixel de suivi, et nous ne vous le demandons pas.",
+        `Votre adresse est conservée tant que vous restez inscrit. Vous pouvez vous désinscrire à tout moment, en un clic, grâce au lien présent dans chaque newsletter, ou en nous écrivant à ${mail} : elle est alors retirée de la liste.`,
+        "Si vous nous écrivez par e-mail, nous utilisons vos coordonnées et le contenu de votre message pour vous répondre et, le cas échéant, préparer et suivre notre collaboration (base légale : mesures précontractuelles et intérêt légitime). Ces échanges sont conservés trois ans après le dernier contact, sauf relation contractuelle en cours.",
         `Ils ne sont transmis à aucun tiers et ne sont jamais vendus. Notre messagerie est hébergée par ${val(donnees.messagerie, "fournisseur de la boîte e-mail")}, qui agit pour notre compte.`,
         `Comme tout serveur, celui du site enregistre des données techniques à chaque visite (adresse IP, date et heure, page demandée, navigateur), pour assurer sa sécurité et son bon fonctionnement (intérêt légitime). Elles sont conservées ${val(donnees.journaux, "durée de conservation des journaux")}.`,
         `Vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation, d'opposition et de portabilité sur vos données : écrivez à ${mail}. Vous pouvez aussi adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener noreferrer">cnil.fr</a>).`
@@ -146,13 +162,13 @@
     {
       title: "Cookies",
       paragraphs: [
-        "Ce site ne dépose aucun cookie et n'utilise aucun traceur : ni mesure d'audience, ni publicité, ni bouton de réseau social. Les polices et les vidéos sont servies par le site lui-même. Aucun consentement ne vous est donc demandé."
+        "Ce site ne dépose aucun cookie et n'utilise aucun traceur : ni mesure d'audience, ni publicité, ni bouton de réseau social. Les polices et les vidéos sont servies par le site lui-même. Le formulaire de la newsletter n'en dépose pas non plus : il ne contacte Brevo qu'au moment où vous cliquez sur « S'inscrire ». Aucun consentement ne vous est donc demandé."
       ]
     },
     {
       title: "Liens externes",
       paragraphs: [
-        `Le site renvoie vers des sites tiers (les sites des clients, Instagram). ${editeur.nom} n'en contrôle pas le contenu et ne peut en être tenue responsable ; leur consultation relève de leurs propres conditions et politiques de confidentialité.`
+        `Le site renvoie vers des sites tiers (les sites des clients, Instagram, TikTok). ${editeur.nom} n'en contrôle pas le contenu et ne peut en être tenue responsable ; leur consultation relève de leurs propres conditions et politiques de confidentialité.`
       ]
     },
     mediateur && {

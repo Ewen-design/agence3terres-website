@@ -115,6 +115,13 @@
     pathname === "/contact" ? "theme-contact" :
     "theme-home";
 
+  // Instagram et TikTok, comme sur la page contact (mêmes adresses, mêmes
+  // logos passés en blanc par le filtre de `.social-icon`).
+  const socialLinks = [
+    { href: "https://www.instagram.com/agence_3terres/", label: "Instagram", icon: "/images/instagram.png", className: "social-icon--instagram" },
+    { href: "https://www.tiktok.com/@agence.3.terres", label: "TikTok", icon: "/images/tiktok.svg", className: "social-icon--tiktok" }
+  ];
+
   function handleButtonMove(event) {
     const btn = event.currentTarget;
     const rect = btn.getBoundingClientRect();
@@ -229,16 +236,35 @@
       <div class="hero-block">
         <div class="hero-copy">
           <h2 use:reveal>Parlons <span class="footer-h2-muted">de votre projet.</span></h2>
-          <a
-            href="/contact"
-            class="contact-button nav-btn"
-            data-sveltekit-preload-data="hover"
-            on:mousemove={handleButtonMove}
-          >
-            <span class="nav-btn-flip" data-text="Nous contacter">
-              <span class="nav-btn-text">Nous contacter</span>
-            </span>
-          </a>
+          <div class="footer-actions">
+            <a
+              href="/contact"
+              class="contact-button nav-btn"
+              data-sveltekit-preload-data="hover"
+              on:mousemove={handleButtonMove}
+            >
+              <span class="nav-btn-flip" data-text="Nous contacter">
+                <span class="nav-btn-text">Nous contacter</span>
+              </span>
+            </a>
+            <!-- Groupés : sur un écran étroit, les deux passent à la ligne
+                 ENSEMBLE, jamais Instagram d'un côté et TikTok de l'autre. -->
+            <div class="footer-socials">
+              {#each socialLinks as social}
+                <a
+                  class="social nav-btn"
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={social.label}
+                  data-cursor="button"
+                  on:mousemove={handleButtonMove}
+                >
+                  <img src={social.icon} alt="" class={`social-icon ${social.className}`} draggable="false" />
+                </a>
+              {/each}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -523,11 +549,18 @@
     opacity: 1;
   }
 
+  /* Le bouton et les réseaux sur une rangée, comme sur la page contact. */
+  .footer-actions {
+    display: flex;
+    align-items: stretch;
+    gap: clamp(0.6rem, 1vw, 0.9rem);
+    margin-top: clamp(0.35rem, 1vw, 0.8rem);
+  }
+
   .contact-button {
     min-width: clamp(180px, 20vw, 260px);
     min-height: clamp(60px, 6.8vw, 78px);
     padding: 0 2rem;
-    margin-top: clamp(0.35rem, 1vw, 0.8rem);
     border: 0 solid rgba(255, 255, 255, 0.15);
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.11);
@@ -540,6 +573,44 @@
   .contact-button:hover {
     transform: translateY(-3px);
     background: rgba(255, 255, 255, 0.17);
+  }
+
+  .footer-socials {
+    display: flex;
+    gap: inherit;
+  }
+
+  /* Les carrés Instagram / TikTok : le verre et le halo de `.nav-btn`, à la
+     taille des boutons réseaux de la page contact. */
+  .social {
+    flex: none;
+    width: clamp(60px, 6.8vw, 78px);
+    min-height: clamp(60px, 6.8vw, 78px);
+    padding: 0;
+  }
+
+  .social:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.17);
+  }
+
+  .social-icon {
+    display: block;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
+    pointer-events: none;
+  }
+
+  .social-icon--instagram {
+    width: clamp(1.6rem, 2.1vw, 2rem);
+    height: clamp(1.6rem, 2.1vw, 2rem);
+  }
+
+  /* Le glyphe TikTok remplit tout son cadre : un peu plus petit pour peser
+     pareil à l'œil. */
+  .social-icon--tiktok {
+    width: clamp(1.3rem, 1.7vw, 1.6rem);
+    height: clamp(1.3rem, 1.7vw, 1.6rem);
   }
 
   .theme-home,
@@ -634,12 +705,28 @@
       font-size: clamp(1.9rem, 9.5vw, 3.2rem);
     }
 
-    .contact-button {
-      width: min(100%, 260px);
-      min-height: 64px;
+    /* Le bouton garde au moins la largeur de son libellé : sur un écran
+       étroit (≈ 340 px et moins), ce sont les deux carrés qui passent à la
+       ligne, jamais « Nous contacter » qui se coupe (vu à 320 px : « Nous
+       cor »). */
+    .footer-actions {
+      width: min(100%, 420px);
       margin-top: 0;
+      flex-wrap: wrap;
+    }
+
+    .contact-button {
+      flex: 1 0 auto;
+      min-width: max-content;
+      width: auto;
+      min-height: 64px;
+      padding: 0 1.25rem;
       margin-left: 0;
-      align-self: flex-start;
+    }
+
+    .social {
+      width: 64px;
+      min-height: 64px;
     }
 
     .footer-bar {

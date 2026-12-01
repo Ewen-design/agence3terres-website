@@ -10,7 +10,7 @@
   import HomeFeatureCards from "$lib/components/home/HomeFeatureCards.svelte";
   import IntroSlider from "$lib/components/home/IntroSlider.svelte";
   import FaqAccordion from "$lib/components/home/FaqAccordion.svelte";
-  import ContactBlock from "$lib/components/home/ContactBlock.svelte";
+  import NewsletterBlock from "$lib/components/home/NewsletterBlock.svelte";
   import ProjectFocusReveal from "$lib/components/home/ProjectFocusReveal.svelte";
   import { videoSources } from "$lib/components/shared/media/videoSources.js";
 
@@ -135,4 +135,4 @@
 <IntroSlider />
 <ProjectFocusReveal slides={hsliderSlides} />
 <FaqAccordion />
-<ContactBlock />
+<NewsletterBlock />

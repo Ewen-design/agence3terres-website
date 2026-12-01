@@ -3,6 +3,7 @@
   import { auCalme } from "$lib/auCalme.js";
   import { browser } from "$app/environment";
   import { reveal } from "$lib/actions/reveal.js";
+  import NewsletterForm from "$lib/components/shared/NewsletterForm.svelte";
 
   const mail = "contact@agence3terres.fr";
 
@@ -55,7 +56,10 @@
   });
 
   const socialLinks = [
-    { href: "https://www.instagram.com/agence_3terres/", label: "Instagram", icon: "/images/instagram.png", className: "icon-instagram" }
+    { href: "https://www.instagram.com/agence_3terres/", label: "Instagram", icon: "/images/instagram.png", className: "icon-instagram" },
+    // Logo : Simple Icons (CC0), noir, passé en blanc par le filtre de `.icon`
+    // comme celui d'Instagram.
+    { href: "https://www.tiktok.com/@agence.3.terres", label: "TikTok", icon: "/images/tiktok.svg", className: "icon-tiktok" }
   ];
 
   function handleButtonMove(event) {
@@ -88,6 +92,7 @@
       <div class="hero-copy">
         <h2 use:reveal>Parlons <span class="muted">de votre projet.</span></h2>
 
+        <div class="contact-stack">
         <div class="contact-actions">
           <a
             class="nav-btn contact-button"
@@ -115,6 +120,15 @@
             </a>
             {/each}
           </div>
+        </div>
+
+        <!-- La newsletter (2026-11-30) : le champ de la home au gabarit de cette
+             page (hauteur et corps du bouton e-mail). Pas de `use:reveal` ici :
+             son filtre couperait le verre du champ et du bouton. -->
+        <div class="contact-newsletter">
+          <p class="contact-newsletter__label">La newsletter. <span class="muted">Actualités, projets, nouveautés.</span></p>
+          <NewsletterForm taille="grand" align="left" id="nl-contact" />
+        </div>
         </div>
       </div>
 
@@ -370,6 +384,34 @@
   .nav-btn:hover::before,
   .nav-btn:hover::after { opacity: 1; }
 
+  /* La rangée e-mail + réseaux, puis la newsletter : une colonne à la largeur
+     de la rangée (`fit-content`), pour que le champ s'aligne bord à bord avec
+     elle. Le contenu de la page est calé en bas : ce bloc REHAUSSE le titre,
+     la page garde la hauteur de l'écran (mesuré sur cinq formats). */
+  .contact-stack {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.6rem, 2.8vw, 2.4rem);
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .contact-newsletter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    width: 100%;
+  }
+
+  .contact-newsletter__label {
+    margin: 0;
+    font-family: var(--site-font);
+    font-weight: var(--site-weight);
+    font-size: clamp(1rem, 1.25vw, 1.12rem);
+    line-height: 1.3;
+    color: #fff;
+  }
+
   /* Réseaux sociaux — petits, discrets. */
   .contact-actions {
     display: flex;
@@ -439,6 +481,9 @@
     filter: brightness(0) invert(1);
   }
   .icon-instagram { width: clamp(1.6rem, 2.1vw, 2rem); height: clamp(1.6rem, 2.1vw, 2rem); }
+  /* Le glyphe TikTok remplit tout son cadre (celui d'Instagram a une marge) :
+     un peu plus petit pour peser pareil à l'œil. */
+  .icon-tiktok { width: clamp(1.3rem, 1.7vw, 1.6rem); height: clamp(1.3rem, 1.7vw, 1.6rem); }
   .icon-facebook { width: clamp(1.15rem, 1.5vw, 1.4rem); height: clamp(1.15rem, 1.5vw, 1.4rem); }
   .icon-x { width: clamp(1.1rem, 1.45vw, 1.35rem); height: clamp(1.1rem, 1.45vw, 1.35rem); }
 
@@ -481,9 +526,48 @@
       flex-wrap: wrap;
     }
 
+    /* Quand les réseaux passent à la ligne, le bouton e-mail prend toute la
+       sienne : même bord droit que la rangée newsletter dessous (2026-11-30).
+       Sur une seule ligne, la colonne est à sa largeur, il ne grandit pas. */
     .contact-button {
+      flex: 1 1 auto;
       width: auto;
       max-width: 100%;
+    }
+  }
+
+  @media (pointer: coarse) and (orientation: landscape) and (max-height: 600px) {
+    .contact-stack {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: clamp(0.6rem, 1vw, 0.9rem);
+      width: auto;
+    }
+
+    .contact-actions {
+      flex: none;
+    }
+
+    .contact-newsletter {
+      position: relative;
+      flex: 1 1 20rem;
+      min-width: 17rem;
+    }
+
+    .contact-newsletter__label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .contact-newsletter :global(.nl__note) {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      left: 0;
+      right: 0;
     }
   }
 </style>

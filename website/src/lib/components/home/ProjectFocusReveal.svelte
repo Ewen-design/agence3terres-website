@@ -167,6 +167,9 @@
   // ── Clavier (flèches ← → quand le slider est visible) ──────────────────────
   function onKeydown(e) {
     if (!sectionInView) return;
+    // Les flèches dans un champ de saisie (la newsletter, plus bas) déplacent
+    // le curseur du texte, pas le slider.
+    if (e.target?.closest?.("input, textarea, select, [contenteditable='true']")) return;
     if (e.key === "ArrowRight") next();
     else if (e.key === "ArrowLeft") prev();
   }

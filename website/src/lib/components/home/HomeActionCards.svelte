@@ -193,7 +193,7 @@
   }
 
   /* ── Le « + » au gabarit de bouton du site ────────────────────────────────
-     Même recette que le bouton du header et que celui de `ContactBlock`, juste
+     Même recette que le bouton du header et que celui de `NewsletterBlock`, juste
      ramenée au rond : verre flouté au repos (`rgba(255,255,255,.11)` +
      `backdrop-filter`), et au survol un liseré d'un pixel allumé par un dégradé
      radial qui suit le curseur. Le masque `xor` des pseudo-éléments ne garde
